@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10132d">
+  <title>Ngân Hà Tuổi Trẻ</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d20;
+      --panel: rgba(25, 29, 62, 0.82);
+      --panel-light: rgba(42, 47, 91, 0.76);
+      --text: #f6f4ff;
+      --muted: #c0c3e1;
+      --accent: #c4a7ff;
+      --accent-2: #8de4e0;
+      --line: rgba(220, 221, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 18% 15%, rgba(88, 83, 174, .35), transparent 38%),
+        radial-gradient(ellipse at 86% 32%, rgba(37, 124, 151, .22), transparent 36%),
+        linear-gradient(160deg, #10132d 0%, var(--bg) 68%);
+      overflow-x: hidden;
+    }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: .72;
+      box-shadow: 0 0 9px 2px rgba(221, 218, 255, .5);
+    }
+
+    .star:nth-child(1) { left: 8%; top: 14%; }
+    .star:nth-child(2) { left: 22%; top: 32%; width: 2px; height: 2px; }
+    .star:nth-child(3) { left: 37%; top: 11%; }
+    .star:nth-child(4) { left: 53%; top: 25%; width: 2px; height: 2px; }
+    .star:nth-child(5) { left: 68%; top: 9%; }
+    .star:nth-child(6) { left: 81%; top: 27%; width: 2px; height: 2px; }
+    .star:nth-child(7) { left: 93%; top: 12%; }
+    .star:nth-child(8) { left: 15%; top: 68%; width: 2px; height: 2px; }
+    .star:nth-child(9) { left: 43%; top: 76%; }
+    .star:nth-child(10) { left: 76%; top: 72%; width: 2px; height: 2px; }
+    .star:nth-child(11) { left: 61%; top: 55%; }
+    .star:nth-child(12) { left: 4%; top: 48%; width: 2px; height: 2px; }
+
+    .site-header {
+      width: min(1100px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 28px 0 12px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(196,167,255,.26), rgba(141,228,224,.12));
+      font-size: 23px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(19px, 4vw, 26px);
+      letter-spacing: .01em;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score, .music-button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(22, 26, 55, .76);
+      color: var(--text);
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .score { color: #eee5ff; }
+
+    .music-button {
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+
+    .music-button:hover { background: var(--panel-light); }
+    .music-button:active { transform: scale(.98); }
+
+    .main-nav {
+      display: flex;
+      gap: 8px;
+      margin-top: 22px;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(15, 18, 43, .68);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-link {
+      flex: 1;
+      padding: 11px 10px;
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color .2s, background .2s;
+    }
+
+    .nav-link:hover, .nav-link[aria-current="page"] {
+      color: var(--text);
+      background: rgba(196, 167, 255, .17);
+    }
+
+    main {
+      width: min(1100px, calc(100% - 36px));
+      margin: 28px auto 70px;
+    }
+
+    .page {
+      display: none;
+      animation: arrive .28s ease-out;
+    }
+
+    .page.is-active { display: block; }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome {
+      position: relative;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(26px, 6vw, 58px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(ellipse at 82% 40%, rgba(141,228,224,.18), transparent 32%),
+        linear-gradient(125deg, rgba(52, 48, 102, .82), rgba(22, 29, 61, .88));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .22);
+    }
+
+    .welcome::after {
+      content: "✦";
+      position: absolute;
+      right: 9%;
+      top: 20%;
+      color: rgba(255,255,255,.76);
+      font-size: clamp(70px, 14vw, 140px);
+      text-shadow: 0 0 32px rgba(196,167,255,.65);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .welcome h2 {
+      max-width: 650px;
+      margin: 0;
+      font-size: clamp(30px, 6vw, 54px);
+      line-height: 1.08;
+    }
+
+    .welcome p:last-child {
+      max-width: 520px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .section-heading {
+      margin: 0 0 9px;
+      font-size: clamp(27px, 5vw, 38px);
+    }
+
+    .section-intro {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .content-card {
+      max-width: 760px;
+      padding: clamp(22px, 5vw, 34px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+    }
+
+    .content-card h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    .content-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .profile-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .blank-line {
+      height: 30px;
+      border-bottom: 1px solid rgba(220, 221, 255, .45);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 620px) {
+      .site-header {
+        width: min(100% - 28px, 500px);
+        padding-top: 20px;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+      }
+
+      .brand p { font-size: 12px; }
+
+      .header-actions {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      .score, .music-button {
+        min-height: 34px;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+
+      .main-nav { display: none; }
+
+      main {
+        width: min(100% - 28px, 500px);
+        margin-top: 22px;
+        margin-bottom: 105px;
+      }
+
+      .welcome { min-height: 320px; }
+      .welcome::after { right: 8%; top: 12%; opacity: .62; }
+
+      .profile-fields { grid-template-columns: 1fr; }
+
+      .mobile-nav {
+        position: fixed;
+        z-index: 5;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 2px;
+        padding: 7px 5px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(15, 18, 43, .94);
+        box-shadow: 0 12px 35px rgba(0,0,0,.35);
+        backdrop-filter: blur(14px);
+      }
+
+      .mobile-nav .nav-link {
+        display: flex;
+        min-width: 0;
+        min-height: 52px;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 2px;
+        padding: 5px 1px;
+        border-radius: 13px;
+        font-size: 10px;
+      }
+
+      .nav-icon { font-size: 17px; line-height: 1; }
+    }
+
+    @media (min-width: 621px) {
+      .mobile-nav { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span class="star"></span><span class="star"></span><span class="star"></span>
+    <span class="star"></span><span class="star"></span><span class="star"></span>
+    <span class="star"></span><span class="star"></span><span class="star"></span>
+    <span class="star"></span><span class="star"></span><span class="star"></span>
+  </div>
+
+  <header class="site-header">
+    <div class="top-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌙</div>
+        <div>
+          <h1>Ngân Hà Tuổi Trẻ</h1>
+          <p>Một góc nhỏ để cùng khám phá và lưu giữ</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="score" aria-label="Điểm hiện tại: chưa có dữ liệu">⭐ Điểm: —</div>
+        <button class="music-button" id="musicButton" type="button" aria-pressed="false">
+          ♫ Nhạc: Tắt
+        </button>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <a class="nav-link" href="#kham-pha" data-page="kham-pha" aria-current="page">Khám phá</a>
+      <a class="nav-link" href="#sang-tao" data-page="sang-tao">Sáng tạo</a>
+      <a class="nav-link" href="#trien-lam" data-page="trien-lam">Triển lãm</a>
+      <a class="nav-link" href="#ky-niem" data-page="ky-niem">Kỷ niệm</a>
+      <a class="nav-link" href="#ho-so" data-page="ho-so">Hồ sơ</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page is-active" id="kham-pha" aria-labelledby="title-kham-pha">
+      <div class="welcome">
+        <p class="eyebrow">Chào mừng em</p>
+        <h2 id="title-kham-pha">Cùng khám phá bầu trời ý tưởng</h2>
+        <p>Đây là trang mở đầu. Hãy chọn một mục trên thanh điều hướng để chuyển đến đúng trang.</p>
+      </div>
+    </section>
+
+    <section class="page" id="sang-tao" aria-labelledby="title-sang-tao">
+      <h2 class="section-heading" id="title-sang-tao">Sáng tạo</h2>
+      <p class="section-intro">Nơi dành cho những ý tưởng và sản phẩm của nhóm.</p>
+      <div class="content-card">
+        <h3>Góc sáng tạo</h3>
+        <p>Khu vực này đã được dựng sẵn để nhóm bổ sung nội dung ở bước tiếp theo.</p>
+      </div>
+    </section>
+
+    <section class="page" id="trien-lam" aria-labelledby="title-trien-lam">
+      <h2 class="section-heading" id="title-trien-lam">Triển lãm</h2>
+      <p class="section-intro">Nơi trưng bày các tác phẩm và dự án.</p>
+      <div class="content-card">
+        <h3>Không gian triển lãm</h3>
+        <p>Khu vực này đang để trống nội dung để nhóm tự bổ sung sau.</p>
+      </div>
+    </section>
+
+    <section class="page" id="ky-niem" aria-labelledby="title-ky-niem">
+      <h2 class="section-heading" id="title-ky-niem">Kỷ niệm</h2>
+      <p class="section-intro">Nơi lưu giữ những khoảnh khắc đáng nhớ.</p>
+      <div class="content-card">
+        <h3>Album kỷ niệm</h3>
+        <p>Khu vực này đang để trống nội dung để nhóm tự bổ sung sau.</p>
+      </div>
+    </section>
+
+    <section class="page" id="ho-so" aria-labelledby="title-ho-so">
+      <h2 class="section-heading" id="title-ho-so">Hồ sơ</h2>
+      <p class="section-intro">Thông tin nhóm — các dòng dưới đây được để trống cho nhóm tự điền.</p>
+      <div class="content-card">
+        <h3>Thông tin trường và lớp</h3>
+        <div class="profile-fields">
+          <div class="field">
+            <label>Trường</label>
+            <div class="blank-line" aria-label="Để trống để tự điền"></div>
+          </div>
+          <div class="field">
+            <label>Lớp</label>
+            <div class="blank-line" aria-label="Để trống để tự điền"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Điều hướng trên điện thoại">
+    <a class="nav-link" href="#kham-pha" data-page="kham-pha" aria-current="page">
+      <span class="nav-icon" aria-hidden="true">✦</span><span>Khám phá</span>
+    </a>
+    <a class="nav-link" href="#sang-tao" data-page="sang-tao">
+      <span class="nav-icon" aria-hidden="true">✎</span><span>Sáng tạo</span>
+    </a>
+    <a class="nav-link" href="#trien-lam" data-page="trien-lam">
+      <span class="nav-icon" aria-hidden="true">▧</span><span>Triển lãm</span>
+    </a>
+    <a class="nav-link" href="#ky-niem" data-page="ky-niem">
+      <span class="nav-icon" aria-hidden="true">♡</span><span>Kỷ niệm</span>
+    </a>
+    <a class="nav-link" href="#ho-so" data-page="ho-so">
+      <span class="nav-icon" aria-hidden="true">◉</span><span>Hồ sơ</span>
+    </a>
+  </nav>
+
+  <script>
+    const pageIds = ["kham-pha", "sang-tao", "trien-lam", "ky-niem", "ho-so"];
+    const links = document.querySelectorAll(".nav-link");
+
+    function showPage(id) {
+      const pageId = pageIds.includes(id) ? id : "kham-pha";
+
+      document.querySelectorAll(".page").forEach((page) => {
+        const isActive = page.id === pageId;
+        page.classList.toggle("is-active", isActive);
+        page.setAttribute("aria-hidden", String(!isActive));
+      });
+
+      links.forEach((link) => {
+        if (link.dataset.page === pageId) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    links.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        const pageId = link.dataset.page;
+        history.pushState(null, "", `#${pageId}`);
+        showPage(pageId);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    window.addEventListener("popstate", () => {
+      showPage(location.hash.slice(1));
+    });
+
+    showPage(location.hash.slice(1));
+
+    const musicButton = document.getElementById("musicButton");
+    let audioContext = null;
+    let oscillators = [];
+
+    musicButton.addEventListener("click", async () => {
+      if (oscillators.length > 0) {
+        oscillators.forEach((oscillator) => {
+          try { oscillator.stop(); } catch (_) {}
+        });
+        oscillators = [];
+        musicButton.textContent = "♫ Nhạc: Tắt";
+        musicButton.setAttribute("aria-pressed", "false");
+        return;
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        musicButton.textContent = "♫ Nhạc không hỗ trợ";
+        return;
+      }
+
+      audioContext = audioContext || new AudioContextClass();
+      if (audioContext.state === "suspended") {
+        await audioContext.resume();
+      }
+
+      [261.63, 329.63, 392.00].forEach((frequency) => {
+        const oscillator = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+        volume.gain.value = 0.018;
+
+        oscillator.connect(volume);
+        volume.connect(audioContext.destination);
+        oscillator.start();
+        oscillators.push(oscillator);
+      });
+
+      musicButton.textContent = "♫ Nhạc: Bật";
+      musicButton.setAttribute("aria-pressed", "true");
+    });
+  </script>
+</body>
+</html>
